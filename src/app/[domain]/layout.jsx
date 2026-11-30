@@ -63,8 +63,8 @@ export async function generateMetadata({ params }, parent) {
   };
 }
 const rootPages = new Set(['/', '/signin', '/booked'])
-// Dynamic routes that also need the root-page treatment, e.g. /[id]/signin.
-const rootPagePatterns = [/^\/[^/]+\/signin\/?$/]
+// Dynamic routes that also need the root-page treatment: /[id]/signin and /[id]/booked.
+const rootPagePatterns = [/^\/[^/]+\/(signin|booked)\/?$/]
 const isRootPagePath = (path) =>
   rootPages.has(path) || rootPagePatterns.some((re) => re.test(path))
 const PROPERTY_PAGE_PATH = /^\/[^/]+\/?$/

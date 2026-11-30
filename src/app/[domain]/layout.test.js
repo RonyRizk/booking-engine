@@ -28,11 +28,11 @@ describe("domain layout", () => {
         return renderToStaticMarkup(await DomainLayout({ params: { domain: "a35.bookingmystay.com" }, children: null }));
     };
 
-    test.each(["/", "/signin", "/booked", "/a35/signin"])("%s loads the production booking engine outside testing", async (path) => {
+    test.each(["/", "/signin", "/booked", "/a35/signin", "/a35/booked"])("%s loads the production booking engine outside testing", async (path) => {
         expect(await htmlAt(path, "production")).toContain(`${PRODUCTION_SCRIPT}?v=`);
     });
 
-    test.each(["/", "/signin", "/booked", "/a35/signin"])("%s loads the testing booking engine in testing", async (path) => {
+    test.each(["/", "/signin", "/booked", "/a35/signin", "/a35/booked"])("%s loads the testing booking engine in testing", async (path) => {
         const html = await htmlAt(path, "testing");
 
         expect([html.includes(`${TESTING_SCRIPT}?v=`), html.includes(PRODUCTION_SCRIPT)]).toEqual([true, false]);

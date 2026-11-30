@@ -11,7 +11,8 @@ import { siteUrl } from '@/lib/app-env'
 
 export default function PaymentReminderEmail({ booking, property, i18n, dueAmount }) {
     const { t, lang, dir } = i18n;
-    const paymentUrl = `${siteUrl(property.perma_link, '/booked')}?b=${booking.booking_nbr}&e=${encodeURIComponent(booking.guest?.email ?? '')}&lang=${lang}&mode=payment&due_amount=${dueAmount}`
+    // const paymentUrl = `${siteUrl(property.perma_link, '/booked')}?b=${booking.booking_nbr}&e=${encodeURIComponent(booking.guest?.email ?? '')}&lang=${lang}&mode=payment&due_amount=${dueAmount}`
+    const paymentUrl = `https://test.bookingmystay.com/${property.aname}/booked?b=${booking.booking_nbr}&e=${encodeURIComponent(booking.guest?.email ?? '')}&lang=${lang}&mode=payment&due_amount=${dueAmount}`
     return (
         <EmailContainer lang={lang} dir={dir} connectedMpo={property.mpo}>
             <PropertyHeader property={property} />
