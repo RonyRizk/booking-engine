@@ -122,6 +122,33 @@ describe("fiscal document page", () => {
 
             expect([text.match(/demo hotel/gi)?.length, text.includes("Ice Venue 11")]).toEqual([1, true]);
         });
+
+        test("leaves out the company's city and country when they are the hotel's", async () => {
+            // The fixture's company is in Jounieh, Lebanon, like the hotel.
+            expect(await textOf(printableBooking(), "invoice")).toContain("Demo Hotel SAL Ice Venue 11 1200 Phone: +961 9968454545 Tax ID: TX-778 igloorooms Demo Hotel Jounieh, Lebanon");
+        });
+
+        test("keeps the company's city when the hotel is in another one", async () => {
+            const data = printableBooking();
+            data.property.city.name = "Byblos";
+
+            expect(await textOf(data, "invoice")).toContain("Ice Venue 11 1200 Jounieh Phone:");
+        });
+
+        test("keeps the company's country when the hotel is in another one", async () => {
+            const data = printableBooking();
+            data.property.company.country.name = "France";
+
+            expect(await textOf(data, "invoice")).toContain("Ice Venue 11 1200, France Phone:");
+        });
+
+        test("prints the company's country alone when its postal code is missing and its city is the hotel's", async () => {
+            const data = printableBooking();
+            data.property.company.postal = null;
+            data.property.company.country.name = "France";
+
+            expect(await textOf(data, "invoice")).toContain("Ice Venue 11 France Phone:");
+        });
     });
 
     describe("invoice", () => {

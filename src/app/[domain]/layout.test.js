@@ -53,4 +53,14 @@ describe("domain layout", () => {
     test.each(["/a35/printing", "/a35/printing/fd", "/a35/booking"])("%s loads no booking engine in testing", async (path) => {
         expect(await htmlAt(path, "testing")).not.toContain("iglooroom.esm.js");
     });
+
+    test("the widget playground loads the testing booking engine, without the domain's structured data", async () => {
+        const html = await htmlAt("/a35/widget", "testing");
+
+        expect([html.includes(`${TESTING_SCRIPT}?v=`), html.includes("application/ld+json")]).toEqual([true, false]);
+    });
+
+    test("the widget playground loads no booking engine outside testing", async () => {
+        expect(await htmlAt("/a35/widget", "production")).not.toContain("iglooroom.esm.js");
+    });
 });

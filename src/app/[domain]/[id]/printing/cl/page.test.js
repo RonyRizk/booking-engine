@@ -152,6 +152,11 @@ describe("city ledger page", () => {
 
             expect([text.match(/demo hotel/gi)?.length, text.includes("Ice Venue 11")]).toEqual([1, true]);
         });
+
+        test("leaves out the company's city and country when they are the hotel's", async () => {
+            // The fixture's company is in Jounieh, Lebanon, like the hotel.
+            expect(await textOf("invoice")).toContain("Demo Hotel SAL Ice Venue 11 1200 Phone: +961 9968454545 Tax ID: TX-778 igloorooms Demo Hotel Jounieh, Lebanon");
+        });
     });
 
     describe("invoice", () => {

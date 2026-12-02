@@ -74,7 +74,7 @@ export function DocumentHeader({ isDraft, documentType = 'invoice', property, do
           )}
         </div>
         <div className="min-w-0 shrink-0 space-y-[7pt]">
-          {property?.company && <CompanyInfo company={property.company} hotelName={property.name} />}
+          {property?.company && <CompanyInfo company={property.company} property={property} />}
           <PropertyInfo property={property} />
         </div>
       </nav>

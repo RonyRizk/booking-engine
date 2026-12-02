@@ -67,15 +67,16 @@ const rootPages = new Set(['/', '/signin', '/booked'])
 const rootPagePatterns = [/^\/[^/]+\/(signin|booked)\/?$/]
 const isRootPagePath = (path) =>
   rootPages.has(path) || rootPagePatterns.some((re) => re.test(path))
-const PROPERTY_PAGE_PATH = /^\/[^/]+\/?$/
+// In testing, /[id] and the /[id]/widget playground show the web components too.
+const TESTING_ONLY_PATH = /^\/[^/]+(\/widget)?\/?$/
 export default async function layout({ children, params }) {
   // The web-component loader and the JSON-LD structured data belong to the root
   // booking page only, not to any nested route ([id], booked, signin, ...).
   // `x-current-path` is set by src/middleware.js from the pre-rewrite pathname.
   const currentPath = headers().get("x-current-path");
   const isRootPage = isRootPagePath(currentPath);
-  // In testing /[id] shows the booking engine too, but its JSON-LD would be the domain's.
-  const loadsBookingEngine = isRootPage || (isTestingEnvironment() && PROPERTY_PAGE_PATH.test(currentPath));
+  // Those testing-only pages get no JSON-LD: it would be the domain's, not their property's.
+  const loadsBookingEngine = isRootPage || (isTestingEnvironment() && TESTING_ONLY_PATH.test(currentPath));
 
   let jsonld = null;
   if (isRootPage) {

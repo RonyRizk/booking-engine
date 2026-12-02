@@ -30,53 +30,31 @@ import { getI18n } from '@/lib/printing-i18n';
  * @property {string} invoice_footer_notes - Text added to the footer of invoices.
  */
 
-const normalizeName = (name) => (name ?? "").trim().toLowerCase();
-const sameName = (a, b) => normalizeName(a) !== "" && normalizeName(a) === normalizeName(b);
+const normalize = (value) => (value ?? "").trim().toLowerCase();
+const same = (a, b) => normalize(a) !== "" && normalize(a) === normalize(b);
 
 /**
  * Renders information about a company for printing (invoice/receipt/credit note/etc.).
+ * The name, city and country are left out when they are the property's, which the
+ * property block next to it already shows.
  *
  * @param {Object} props
  * @param {Company} props.company - The company data used for invoice/receipt headers and metadata.
- * @param {string} [props.hotelName] - The property's name; the company name is left out when it is the same.
+ * @param {Object} [props.property] - The property printed next to the company.
  * @returns {JSX.Element}
  */
-export default function CompanyInfo({ company, hotelName }) {
+export default function CompanyInfo({ company, property }) {
     const { t } = getI18n();
-    const renderLocation = () => {
-        const { postal, city, country } = company;
-        if (!postal && !city && !country) return null;
-        const location = []
-        if (postal) {
-            location.push(postal.trim())
-        }
-        if (city) {
-            location.push(" " + city.trim())
-        }
-        if (country) {
-            if (postal || city) {
-                location.push(`, ${country.name}`);
-            } else {
-                location.push(" " + company.name);
-            }
-        }
-        if (location.length === 0) {
-            return null
-        }
-        return (
-            <p className='font-regular'>
-                {location.join("")}
-            </p>
-        );
-    };
-
-    const showName = company.name && !sameName(company.name, hotelName);
+    const name = !same(company.name, property?.name) && company.name;
+    const city = !same(company.city, property?.city?.name) && company.city?.trim();
+    const country = !same(company.country?.name, property?.country?.name) && company.country?.name;
+    const location = [[company.postal?.trim(), city].filter(Boolean).join(" "), country].filter(Boolean).join(", ");
 
     return (
         <div className='flex flex-col items-end min-w-0 max-w-full text-end break-words'>
-            {showName && <p className='font-bold'>{company.name}</p>}
+            {name && <p className='font-bold'>{name}</p>}
             {company.address && <p className='font-regular'>{company.address}</p>}
-            {renderLocation()}
+            {location && <p className='font-regular'>{location}</p>}
             {company.phone &&
                 <InfoDisplay label={`${t("Lcz_Phone")}:`} value={`${company.country.phone_prefix ?? ""} ${company.phone}`} />
             }
