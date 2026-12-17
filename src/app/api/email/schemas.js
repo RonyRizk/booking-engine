@@ -48,4 +48,30 @@ const PMSFailoverQuerySchema = z.object({
     lang: z.string().length(2, "Language must be 2 characters").default('en')
 });
 
-export { BaseSchema, HkIssueSchema, BookingSchema, BookingCHMSchema, AutoEmailSchema, LanguageSchema, OTPEmailSchema, VerifyEmailSchema, PMSFailoverQuerySchema, PMSFailoverSchema }
+const RateParityAlertSchema = z.object({
+    property_name: z.string().min(1),
+    run_date_display: z.string().min(1),
+    checkin_date: z.string().date(),
+    checkout_date: z.string().date(),
+    los_nights: z.number().int().positive(),
+    currency_iso: z.string().min(1),
+    currency_symbol: z.string().nullish(),
+    direct_nightly: z.number().positive(),
+    direct_room_name: z.string().nullish(),
+    lowest_ota_name: z.string().min(1),
+    pct_higher: z.number().positive(),
+    channels: z.array(z.object({
+        channel_name: z.string().min(1),
+        nightly_price: z.number().positive(),
+        is_official_site: z.boolean(),
+        // Null when Google Hotels lists the channel without its rooms.
+        lowest_room_name: z.string().nullish(),
+        offer_url: z.string().nullish(),
+    })),
+}).superRefine(({ direct_nightly, channels }, ctx) => {
+    if (!channels.some((channel) => !channel.is_official_site && channel.nightly_price < direct_nightly)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["channels"], message: "no channel is cheaper than direct_nightly" });
+    }
+});
+
+export { BaseSchema, HkIssueSchema, BookingSchema, BookingCHMSchema, AutoEmailSchema, LanguageSchema, OTPEmailSchema, VerifyEmailSchema, PMSFailoverQuerySchema, PMSFailoverSchema, RateParityAlertSchema }

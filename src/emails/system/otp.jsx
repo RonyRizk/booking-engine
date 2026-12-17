@@ -1,9 +1,12 @@
 import React from 'react'
 import EmailContainer from '../components/EmailContainer'
 import EmailText from '../components/EmailText'
+import EmailLink from '../components/EmailLink'
 import SystemHeader from './SystemHeader'
 import { Container } from '@react-email/components'
 import { interpolate } from '../utils'
+
+const SUPPORT_EMAIL = "support@igloorooms.com"
 
 export default function OTPEmail({ otp, name, geo, i18n, variant, property, connectedMpo }) {
     const { t, lang, dir } = i18n;
@@ -24,8 +27,11 @@ export default function OTPEmail({ otp, name, geo, i18n, variant, property, conn
                 {geo.org && <EmailText>{t("Lcz_Organization")}: {geo?.org}</EmailText>}
             </Container>
             }
-            <EmailText color={variant !== "action" ? "red" : undefined}>
+            <EmailText color="red">
                 {t("Lcz_SignInNotInitiatedWarning")}
+            </EmailText>
+            <EmailText>
+                {interpolate(t("Lcz_ContactSupportByEmail"), <EmailLink href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</EmailLink>)}
             </EmailText>
         </EmailContainer >
     )

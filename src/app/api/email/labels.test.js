@@ -9,7 +9,9 @@ import * as otpActionRoute from "./otp/action/route";
 import * as otpLoginRoute from "./otp/login/route";
 import * as verifyRoute from "./verify/route";
 import * as pmsFailoverRoute from "./pmsfailover/route";
+import * as rateParityAlertRoute from "./rate-parity-alert/route";
 import { NextRequest } from "next/server";
+import { rateParityAlert } from "@/test/fixtures/rate-parity";
 import { installFakeGateway, labelRequests } from "@/test/helpers/fake-gateway";
 
 const booking = "id=74046077780&aname=a35&lang=fr";
@@ -29,6 +31,7 @@ const routes = [
     ["otp login", () => otpLoginRoute.POST(post("otp/login?lang=fr", { otp: "123456", name: "Ana" }))],
     ["verify", () => verifyRoute.POST(post("verify?lang=fr", { url: "https://x.igloorooms.com/verify", name: "Anna" }))],
     ["pmsfailover", () => pmsFailoverRoute.POST(post(`pmsfailover?${booking}`, { reason: "Timeout" }))],
+    ["rate parity alert", () => rateParityAlertRoute.POST(post("rate-parity-alert?lang=fr", rateParityAlert()))],
 ];
 
 describe("email labels", () => {
